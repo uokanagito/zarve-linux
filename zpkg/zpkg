@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VERSION="0.1.0-alpha"
+
+usage() {
+    cat << 'USAGE'
+zpkg - Zarve Linux Package Manager Wrapper (Debian 13 apt/dpkg)
+
+Usage:
+  zpkg update              패키지 목록 갱신
+  zpkg upgrade             설치된 패키지 업그레이드
+  zpkg install <pkg...>    패키지 설치
+  zpkg remove <pkg...>     패키지 제거
+  zpkg search <keyword>    패키지 검색
+  zpkg --version           버전 확인
+USAGE
+}
+
+require_root() {
+    if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+        exec sudo "$0" "$@"
+    fi
+}
+
+main() {
+    local cmd="${1:-}"
+    case "$cmd" in
+        update)
+            require_root "$@"
+            exec apt-get update
+            ;;
+        upgrade)
+            require_root "$@"
+            exec apt-get upgrade -y
+            ;;
+        install)
+            shift
+            [[ $# -eq 0 ]] && { echo "오류: 설치할 패키지 이름을 입력하세요."; exit 1; }
+            require_root install "$@"
+            exec apt-get install -y "$@"
+            ;;
+        remove)
+            shift
+            [[ $# -eq 0 ]] && { echo "오류: 제거할 패키지 이름을 입력하세요."; exit 1; }
+            require_root remove "$@"
+            exec apt-get remove -y "$@"
+            ;;
+        search)
+            shift
+            [[ $# -eq 0 ]] && { echo "오류: 검색어를 입력하세요."; exit 1; }
+            exec apt-cache search "$@"
+            ;;
+        --version|-v)
+            echo "zpkg ${VERSION}"
+            ;;
+        *)
+            usage
+            exit 1
+            ;;
+    esac
+}
+
+main "$@"
