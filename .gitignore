@@ -1,0 +1,5 @@
+iso-build/cache/
+iso-build/chroot/
+iso-build/binary/
+iso-build/.build/
+iso-build/*.iso
