@@ -8,3 +8,4 @@ iso-build/config/chroot
 iso-build/config/binary
 iso-build/config/common
 iso-build/config/source
+*.log
