@@ -1,5 +1,10 @@
-iso-build/cache/
+*.iso
 iso-build/chroot/
 iso-build/binary/
+iso-build/cache/
 iso-build/.build/
-iso-build/*.iso
+iso-build/config/bootstrap
+iso-build/config/chroot
+iso-build/config/binary
+iso-build/config/common
+iso-build/config/source
