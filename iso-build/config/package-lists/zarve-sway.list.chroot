@@ -1,0 +1,25 @@
+# Zarve Linux Sway Edition Packages
+sway
+swaybg
+swaylock
+swayidle
+xwayland
+xdg-desktop-portal-wlr
+foot
+waybar
+wofi
+mako-notifier
+grim
+slurp
+wl-clipboard
+firefox-esr
+pipewire
+pipewire-pulse
+wireplumber
+pamixer
+brightnessctl
+fcitx5
+fcitx5-hangul
+fonts-nanum
+fonts-noto-cjk
+fonts-font-awesome
