@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VERSION="0.1.0-alpha"
+LOG_FILE="/var/log/zpkg.log"
+
+usage() {
+    cat << "EOF"
+zpkg - Zarve Linux Package Manager Wrapper (Debian 13 apt/dpkg)
+
+Usage:
+  zpkg up                  패키지 목록 갱신 및 전체 업그레이드
+  zpkg update              패키지 목록 갱신
+  zpkg upgrade             설치된 패키지 업그레이드
+  zpkg install <pkg...>    패키지 설치
+  zpkg remove <pkg...>     패키지 제거
+  zpkg search <keyword>    패키지 검색
+  zpkg info <pkg...>       패키지 상세 정보 확인
+  zpkg list                설치된 패키지 목록 조회
+  zpkg clean               불필요한 패키지 및 캐시 정리
+  zpkg --version, -v       버전 확인
+EOF
+}
+
+require_root() {
+    if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+        exec sudo "$0" "$@"
+    fi
+}
+
+log_action() {
+    echo "[$(date "+%Y-%m-%d %H:%M:%S")] $*" >> "$LOG_FILE"
+}
+
+main() {
+    local cmd="${1:-}"
+    case "$cmd" in
+        up)
+            require_root "$@"
+            apt-get update && apt-get upgrade -y
+            log_action "UP (update + upgrade)"
+            ;;
+        update)
+            require_root "$@"
+            apt-get update
+            log_action "UPDATE"
+            ;;
+        upgrade)
+            require_root "$@"
+            apt-get upgrade -y
+            log_action "UPGRADE"
+            ;;
+        install)
+            shift
+            [[ $# -eq 0 ]] && { echo "오류: 설치할 패키지 이름을 입력하세요."; exit 1; }
+            require_root install "$@"
+            apt-get install -y "$@"
+            log_action "INSTALL: $*"
+            ;;
+        remove)
+            shift
+            [[ $# -eq 0 ]] && { echo "오류: 제거할 패키지 이름을 입력하세요."; exit 1; }
+            require_root remove "$@"
+            apt-get remove -y "$@"
+            log_action "REMOVE: $*"
+            ;;
+        search)
+            shift
+            [[ $# -eq 0 ]] && { echo "오류: 검색어를 입력하세요."; exit 1; }
+            exec apt-cache search "$@"
+            ;;
+        info|show)
+            shift
+            [[ $# -eq 0 ]] && { echo "오류: 조회할 패키지 이름을 입력하세요."; exit 1; }
+            exec apt-cache show "$@"
+            ;;
+        list)
+            exec dpkg -l | grep "^ii"
+            ;;
+        clean)
+            require_root "$@"
+            apt-get autoremove -y && apt-get clean
+            log_action "CLEAN"
+            ;;
+        --version|-v)
+            echo "zpkg ${VERSION}"
+            ;;
+        *)
+            usage
+            exit 1
+            ;;
+    esac
+}
+
+main "$@"

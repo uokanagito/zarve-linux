@@ -1,0 +1,17 @@
+# Zarve Linux Base CLI Utilities
+curl
+wget
+git
+neovim
+sudo
+htop
+tmux
+tree
+unzip
+zip
+iproute2
+net-tools
+dnsutils
+openssh-client
+pciutils
+usbutils
